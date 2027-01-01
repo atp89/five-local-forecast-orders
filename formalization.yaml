@@ -1,0 +1,110 @@
+version: "v0.4"
+project:
+  name: "Five local forecast orders in two-dimensional Kolmogorov flow"
+  description: >-
+    How many messages suffice to predict both energy and enstrophy at all
+    times in [h,2h] to error h³? For the two-dimensional Navier–Stokes
+    equations on the square torus with positive viscosity and Kolmogorov
+    forcing at (0,4), the real mean-zero initial field lies in a finite
+    Fourier square. Evolution uses all integer modes. At a known center
+    use a Sobolev ball of radius d with integer index m at least 12.
+    The observer already knows every initial magnitude, the real forced
+    coefficient and its initial real derivative. The optimum is locally
+    one message or grows up to fixed factors as 1 + d^r/h for independently
+    small positive d,h. Only the orders 1 through 5 can occur, and each occurs
+    in every initial square of radius at least four. A finite list of
+    additional exact real triple products changes the attainable spectrum
+    over bands, lists and centers to all rational r at least one.
+  authors: ["Amos Poznanski"]
+  responsible_maintainers: ["Amos Poznanski"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.AP, math.DS, cs.IT]
+  msc2020: ["35Q30", "76D05", "94A29"]
+sources:
+  - title: "Five local forecast orders in two-dimensional Kolmogorov flow"
+    type: paper
+    authors: ["Amos Poznanski"]
+    relationship: formalizes
+    note: >-
+      Theorem 1 of the accompanying FiveOrders_Palomar.pdf. This manuscript
+      and formal development were developed together.
+  - title: "Sharp short-time prediction costs for energy and enstrophy at fixed Fourier magnitudes"
+    type: paper
+    authors: ["Amos Poznanski"]
+    relationship: background
+    note: >-
+      Earlier short-time problem at https://github.com/atp89/fixed-power-forecast.
+      This work classifies the dependence on shrinking radius at a center.
+  - title: "Sharp information costs of short-time forecasts from noisy observations"
+    type: paper
+    authors: ["Amos Poznanski"]
+    relationship: background
+    note: >-
+      Earlier precision-dependent coding problem at https://github.com/atp89/noisy-forecast.
+      All reports in the present result are exact.
+  - title: "Real Algebraic Geometry"
+    type: book
+    authors: ["Jacek Bochnak", "Michel Coste", "Marie-Françoise Roy"]
+    relationship: background
+    note: "Springer, 1998. Semialgebraic projection and one-variable geometry."
+related_formalizations:
+  - id: "https://github.com/tom7/noperts"
+    relationship: adapts
+    note: >-
+      FiveProjection adapts the finite projection proof in
+      proof/MinimalityExtra/TarskiSeidenberg.lean at revision
+      7d770ffc1dd2fe1b2da067a1da727fbad4dda228 under Apache-2.0.
+      Changes include selective imports, a shorter module and a new namespace.
+      Only the solution depends on this proof. See THIRD_PARTY.md.
+  - id: "https://github.com/atp89/fixed-power-forecast"
+    relationship: other
+    note: "Related coding problem. Its comparator targets polynomial frequency selection."
+  - id: "https://github.com/atp89/noisy-forecast"
+    relationship: other
+    note: "The previous formalization covers finite-dimensional precision models."
+status:
+  scope: >-
+    Theorem 1 including full evolution, all initial supports within the
+    square, attainment in each band of radius at least four, and the union
+    over finite designs. No claim concerns unrestricted initial tails.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.37.1, Mathlib, Python, SymPy, pdfLaTeX."
+      prompting_notes: >-
+        Amos Poznanski directed the research questions, requested adversarial
+        checks, formal verification and preparation for publication.
+  notes: >-
+    AI assistance was substantial in research exploration, mathematical
+    derivations, implementation and repair of proofs, computation, manuscript
+    drafting and review. Prior project exploration included QFON. No learned
+    outputs are proof hypotheses. See the upstream credit for the imported
+    projection theorem.
+fidelity:
+  divergences: >-
+    The theorem statements concern the coding law and its classification.
+    The differential argument in the balanced case and the trigonometric
+    factorization in the paper shorten different formal arguments.
+    Examples use exact observations. Neither floating-point performance nor
+    a solver speedup is asserted.
+review:
+  status: self-assessed
+  notes: >-
+    Local compilation, replay checks, adverse controls and independent
+    coefficient calculations within the same AI-assisted research process.
+    No external referee review is claimed. Only Challenge uses deliberate
+    theorem placeholders.
+alignment:
+  namespace: Kolmogorov
+  statements:
+    - {source: "Theorem 1, local dichotomy and uniqueness", lean: Kolmogorov.localLaw, module: Solution, status: proved}
+    - {source: "Theorem 1, free necessity", lean: Kolmogorov.freeBound, module: Solution, status: proved}
+    - {source: "Theorem 1, fixed-band sharpness", lean: Kolmogorov.fixedBand, module: Solution, status: proved}
+    - {source: "Theorem 1, augmented spectrum", lean: Kolmogorov.augmented, module: Solution, status: proved}
+    - {source: "Theorem 1, zero field", lean: Kolmogorov.zeroCase, module: Solution, status: proved}

@@ -1,0 +1,515 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=25mm,bottom=26mm,headheight=14pt,headsep=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142E40}
+\definecolor{sea}{HTML}{006862}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Amos Poznanski},pdftitle={Five local forecast orders in two-dimensional Kolmogorov flow}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ink}A. Poznanski}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Local forecast orders in Kolmogorov flow}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\del}{\Delta}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\F}{\mathcal F}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newcommand{\cost}{M_{x,J}}
+\newcommand{\wdth}{\omega_{x,J}}
+\newcommand{\spec}{\mathcal S}
+\newcommand{\vph}{\vartheta}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\diff}{\mathop{}\!\mathrm{d}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{sea}\sffamily\small REVISED MANUSCRIPT\hfill 1 JANUARY 2027}\par
+\vspace{7pt}
+\noindent{\LARGE\bfseries\color{ink}Five local forecast orders in\\[3pt]two-dimensional Kolmogorov flow\par}
+\vspace{7pt}
+\noindent{\large Amos Poznanski}\par
+\vspace{9pt}
+\hrule height 0.6pt
+\vspace{9pt}
+\noindent\textbf{Abstract.}
+How much information about the initial phases is needed to forecast energy and enstrophy when all Fourier magnitudes are known?
+We study the two-dimensional Navier--Stokes equations with Kolmogorov forcing, a finite square initial Fourier band and untruncated evolution. In addition to the magnitudes, the observer knows the real part of the forced coefficient and its initial time derivative. A single message must approximate both observable paths on $[h,2h]$ to error $h^3$. For initial uncertainty of Sobolev radius $d$, the least alphabet is either locally one or comparable to $1+d^r/h$, uniformly as $d$ and $h$ decrease independently. We prove that the only possible exponents are $1,2,3,4,5$. All five occur in every initial band of radius at least four. The proof reduces the coding problem to the order of a cubic transfer on a constrained phase space. Common phase shifts and a trace identity for Fourier triangles bound this order independently of the size of the support. With additional exact real bispectral measurements, the attainable orders across finite designs are precisely the rational numbers at least one. We give a Lean~4 formalization of the classification.
+
+\medskip
+\noindent\small\textbf{Keywords.} Navier--Stokes equations, local prediction, Fourier phases, metric entropy, bispectrum, formal verification.\normalsize
+
+\section{Introduction}
+
+A spectrum of Fourier magnitudes determines energy and enstrophy at the observation time. For a forced flow the first derivatives also depend on how the velocity field aligns with the forcing. Suppose this alignment and its initial derivative are given as well. Two fields can then agree on all these data and still have different short-time forecasts. We ask how the residual uncertainty changes as the unknown field is confined to a shrinking neighborhood of a known center.
+
+The two scales matter. If the neighborhood radius is $d$ and the forecast time is $h$, the transition between bounded and growing communication occurs at $h\asymp d^r$. For example, on the curve $h=d^3$, an order-one center requires an alphabet growing like $d^{-2}$, whereas an order-five center has bounded cost. Restricting attention to a single such curve would conceal some of the distinctions we seek.
+
+The difficulty is to bound cancellation as the number of modes grows. The relevant cubic polynomial can vanish to order five when restricted to the observation fiber. Additional real triple products can make this order arbitrarily high or fractional.
+
+\subsection{Related work and scope}
+
+Farazmand and Sapsis~\cite{FS} study variational precursors of extreme events. Vela-Mart\'in~\cite{VM} investigates the complexity needed to retain predictive skill for dissipation bursts in Kolmogorov flow. Here the criterion is a worst-case cover of two observable paths at short times. The horizon tends to zero, unlike the long-time state-estimation questions studied by Kawan~\cite{Kawan}. Alphabet size measures communication. Solver runtime is a separate question. Vela-Mart\'in and Avila~\cite{VA} study statistical predictability from large-scale patterns. Our order concerns exact fibers at an individual center.
+
+\newpage
+Triad phases and their role in two-dimensional transfer are studied, for example, by Benavides and Bustamante~\cite{BB}. Bendory et al.~\cite{Bis} study bispectrum inversion. Peard et al.~\cite{PC} address the phase ambiguity of intensity triple correlations. Our real measurements can leave a global sign ambiguity, but a fixed modulus and real part isolate the center value locally. Our construction uses phase constraints to prescribe the order of one observable on the remaining fiber. It need not recover the signal. Rational power growth itself follows from classical semialgebraic geometry~\cite{BCR,Pham}.
+
+Two earlier projects of the author treat short-time forecasts at fixed Fourier magnitudes~\cite{Fixed} and the cost of imprecise observations~\cite{Noisy}. The exponent in~\cite{Fixed} specifies the time tolerance on a fixed family, whereas~\cite{Noisy} varies reading precision. Here the tolerance is fixed at $h^3$ and the exponent measures variation with initial radius. We reuse the coding perspective and short-time balances. The main contributions are a support-independent upper bound, a sharp eight-pair example and the physical realization of a rational spectrum under augmented observations.
+
+\section{Model and classification}\label{sec:model}
+
+On the $2\pi$-periodic square, let $u_k$ denote the vorticity coefficient at $k\in\Z^2$, with $u_0=0$ and $u_{-k}=\overline{u_k}$. Write $f=(0,4)$, $\lambda_k=|k|^2$ and $D(p,q)=p_2q_1-p_1q_2$. Our convention for the dynamics is
+\begin{equation}\label{eq:pde}
+ \dot u_k=B_k(u)-\nu\lambda_k u_k-2\mathbf1_{\{f,-f\}}(k),
+ \qquad B_k(u)=\sum_{\substack{p+q=k\\p\ne0}}
+             \frac{D(p,q)}{\lambda_p}u_pu_q .
+\end{equation}
+We fix $\nu>0$ and an integer $m\ge12$. We consider solutions with bounded $H^m$ norm and coordinatewise derivatives satisfying \eqref{eq:pde} on the time interval of interest. Set
+\[
+ \norm{u}_m^2=\sum_k(1+\lambda_k)^m|u_k|^2,\quad
+ E(u)=\frac12\sum_{k\ne0}\frac{|u_k|^2}{\lambda_k},\quad
+ Z(u)=\frac12\sum_k |u_k|^2 .
+\]
+Let $\mathcal X_K$ consist of initial fields of the indicated reality and mean supported in $[-K,K]^2$, $K\in\Z_{\ge0}$. Equation~\eqref{eq:pde} uses all modes at later times.
+
+The shared data for an initial field $y$ are
+\[
+ \mathcal O_J(y)=
+ \left((|y_k|)_k,\ \re y_f,\ \re B_f(y),\
+  \big(\re(y_a y_b \overline{y_{a+b}})\big)_{(a,b)\in J}\right).
+\]
+Here $J$ is a fixed finite set of ordered pairs of wavevectors. The free report has $J=\varnothing$. By \eqref{eq:pde} one may replace $\re B_f$ by $\re\dot u_f(0)$. We allow collinear pairs and repeated inputs in $J$. A cost for collecting readings is outside the model.
+
+For known $x\in\mathcal X_K$ put
+\[
+ \F_{x,J}(d)=\{y\in\mathcal X_K:\mathcal O_J(y)=\mathcal O_J(x),\
+                             \norm{y-x}_m\le d\}.
+\]
+The encoder knows $y$. Both parties know $x,d,h$ and the report. Let $\cost(d,h)$ be the least number of paths $b_i:[h,2h]\to\R^2$ such that each solution from this set admits an index $i$ with
+\begin{equation}\label{eq:code}
+ \sup_{h\le t\le 2h}\norm{(E(u(t)),Z(u(t)))-b_i(t)}_\infty\le h^3 .
+\end{equation}
+The same index covers both coordinates at all times. No continuity of the encoder is imposed. All comparison constants below may depend on $x,J,K,m,\nu$. We write $A\asymp B$ when $cB\le A\le CB$ for positive constants on a rectangle $0<d,h\le\rho$.
+
+We call $r$ a forecast order if \eqref{eq:law} below holds. The exponent is attached to the whole matching set around one center. An individual curve through that center can have a higher order of contact or even admit a single message. The ball in the definition of $\F_{x,J}(d)$ ensures that the hardest admissible direction sets the cost.
+
+
+\newpage
+\begin{theorem}[Local spectrum]\label{th:main}
+For every $K,x,J$ as above exactly one of the following holds.
+\begin{enumerate}
+\item $\cost(d,h)=1$ on a sufficiently small rectangle.
+\item There is a unique $r\in\Q$, $r\ge1$, such that
+\begin{equation}\label{eq:law}
+                    \cost(d,h)\asymp 1+d^r/h .
+\end{equation}
+\end{enumerate}
+If $J=\varnothing$, then $r\in\{1,2,3,4,5\}$, and for each fixed $K\ge4$ every one of these values is attained. If $K,x,J$ may vary, every rational $r\ge1$ is attained. The first alternative occurs at the zero field for every $K,J$.
+\end{theorem}
+
+A larger exponent means less residual uncertainty at small $d$. Indeed, if $J\subseteq J'$, restricting a code gives $M_{x,J'}\le M_{x,J}$. When both rates exist this implies $r_{J'}\ge r_J$ by taking $h$ smaller than both powers. A list realizing a prescribed rate may depend on the target rational, but it is fixed before $d,h$ vary.
+
+\section{Reduction to a scalar transfer}\label{sec:bridge}
+
+Let $P_1(u)=\tfrac12\sum_k\lambda_k|u_k|^2$ and define
+\begin{equation}\label{eq:transfer}
+ R(u)=\re\sum_k\lambda_k\bar u_k B_k(u),\qquad
+ \wdth(d)=\max_{y\in\F_{x,J}(d)} |R(y)-R(x)|.
+\end{equation}
+All sums defining $R$ at initial time reduce to finite sums. The maximum exists by compactness.
+
+\begin{proposition}\label{prop:width}
+If $\wdth$ vanishes near zero, the minimum is locally one. Otherwise $\wdth(d)\asymp d^r$ for some rational $r\ge1$, and \eqref{eq:law} holds with this $r$.
+\end{proposition}
+\begin{proof}
+The energy and enstrophy balances, obtained by pairing \eqref{eq:pde} with $u$ in the two weights, give
+\[
+ E'=-2\nu Z-\tfrac14\re u_f,\qquad
+ Z'=-2\nu P_1-4\re u_f,\qquad
+ P_1'=R-\nu\sum_k\lambda_k^2 |u_k|^2-64\re u_f .
+\]
+For the first two balances the nonlinear terms cancel on cyclic summation over each triad. Thus matching fixes both values, both first derivatives and $E''(0)$. The change in $Z''(0)$ equals $-2\nu\,\del R$.
+
+Write $Y_y(t)=(E(u(t)),Z(u(t)))$ for the solution from $y$. Uniformly for sufficiently small $d,h$ and $y\in\F_{x,J}(d)$,
+\begin{equation}\label{eq:exp}
+ \sup_{h\le t\le 2h}\norm{Y_y(t)-Y_x(t)
+      -(0,-\nu t^2(R(y)-R(x)))}_\infty\le h^3/2 .
+\end{equation}
+Here the small constant matters. An individual $O(t^3)$ bound with an uncontrolled coefficient would be insufficient. For clarity, the standard short-time argument~\cite{CF} takes a common interval of continuous dependence in $H^m$ about $x$. Local existence follows from the heat semigroup bound from $H^{m-1}$ to $H^m$ of order $t^{-1/2}$ and the locally Lipschitz vorticity nonlinearity $H^m\to H^{m-1}$. This gives a contraction on a fixed ball of continuous paths for small time. For any solution in our bounded class, finite Fourier truncations give strong measurability in $H^m$ and continuity in $H^{m-1}$ by the uniform tail estimate. Each component of the right-hand side is continuous. Variation of constants thus gives the same mild equation, whose integral converges in $H^m$. For two solutions with a common bound $M$, their supremum distance on an interval of length $\delta$ with equal left endpoint is bounded by $C(M)\sqrt\delta$ times itself. Subdivision gives uniqueness even for a solution whose bound exceeds the contraction radius. Differentiating the equation successively gives continuous dependence of the first three time derivatives in $H^{m-2j}$ for $j=1,2,3$, by the Sobolev product estimate. Consequently the third derivatives of $Y_y-Y_x$ tend uniformly to zero as $d\downarrow0$. Taking this difference of third derivatives below $3/8$ in maximum norm gives \eqref{eq:exp} since $(2h)^3/6=4h^3/3$. The formal proof uses the corresponding uniform expansion on the matching shell.
+
+Quantize $R(y)-R(x)$ to a grid with maximum error $h/(8\nu)$. By \eqref{eq:exp} the resulting paths satisfy \eqref{eq:code} with $O(1+\wdth(d)/h)$ indices. If the width is zero the center path suffices. Conversely, two fields assigned the same index have transfer values separated by at most $3h/\nu$, using \eqref{eq:exp} at $t=h$.
+
+For the converse we need intermediate values of the absolute transfer difference. In finitely many real coordinates the matching conditions and the squared radius bound are polynomial. The graph of $\wdth$ is semialgebraic by projection and complementation~\cite{BCR}, using existence of a maximizer and exclusion of larger values. The maximum is nondecreasing. Its discontinuity set on the positive line is semialgebraic and at most countable, hence finite. At zero local Lipschitz continuity of $R$ gives $\wdth(d)=O(d)$. Consequently $\wdth$ is continuous on a small closed interval starting at zero. For $0\le a\le\wdth(d)$ choose $s\le d$ with $\wdth(s)=a$. A maximizer at radius $s$ is admissible at radius $d$. Thus the whole interval is attained. One index covers a set of these absolute differences of diameter at most $3h/\nu$, so at least $\nu\wdth(d)/(3h)$ indices are needed, and always at least one.
+
+Unless locally zero, the nondecreasing width is positive for every $d>0$. The one-variable growth dichotomy~\cite[Lemma 2.3]{Pham} then gives the asserted rational power. Local Lipschitz continuity of $R$ forces $r\ge1$. Distinct exponents are incompatible on independent rectangles. For $r<s$, taking $h=d^a$ with $a>\max\{r,s,0\}$ separates the two laws by an unbounded factor. The same choice separates each law from a constant alphabet.
+\end{proof}
+
+\section{A phase chart for the free observations}\label{sec:chart}
+
+We now take $J=\varnothing$. Use one representative $p$ of each nonzero pair of modes in the support, with $p_1>0$ or $p_1=0<p_2$. Vanishing coefficients are fixed. The intersection of a circle with a vertical line is finite, so $x_f$ is locally fixed even when it is real or zero. At each remaining representative put $u_p=x_p\e^{\ii v_p}$, and use conjugation at $-p$. In this chart $\norm{u-x}_m\asymp |v|$. The coordinates are independent before the last free scalar constraint.
+
+\paragraph{Edges.}
+For each supported pair $p=(c,j)$, $b=(c,j-4)$ with $c>0$, set
+\[
+ X_i=v_p-v_b,\quad
+ \mu_i=D(p,-b)(1/\lambda_p-1/\lambda_b),\quad
+ h_i-\ii g_i=\mu_i x_p\bar x_b,\qquad i=(p,b).
+\]
+The two ordered contributions to $B_f$ must be combined before dropping the case $j=2$, where $\mu_i=0$. Vertical interactions have zero determinant. Keeping just the nonzero weights and writing $Y(s)=\cos s-1$, the equation for matching becomes
+\begin{equation}\label{eq:H}
+ H(v)=\re B_f(u)-\re B_f(x)
+       =\sum_i \big(g_i\sin X_i+h_iY(X_i)\big)=0 .
+\end{equation}
+The vector $w_i$ equal to one on the column $c$ at heights $\ge j$ congruent to $j$ modulo four and zero elsewhere satisfies $X_l(w_i)=\delta_{li}$. Thus the jumps are independent, with no restriction on missing sites.
+
+\paragraph{Triangles.}
+We regard $R$ as a function of $v$ and write $R=P+N$. Here
+\begin{align}
+ P(v)&=\sum_{i=(p,b)}2\mu_i
+ \frac{(16-\lambda_p)(16-\lambda_b)}{16}
+ \re\big(x_p\bar x_b\bar x_f\e^{\ii X_i}\big),\label{eq:P}\\
+ N(v)&=\sum_{\alpha}\big(c_\alpha\cos\alpha(v)+b_\alpha\sin\alpha(v)\big),
+ \qquad \alpha=e_i+e_j-e_k,\quad p_i+p_j=p_k .\label{eq:N}
+\end{align}
+In \eqref{eq:N} the $e_i$ are the coordinate functionals on unpinned representatives. The three sites are distinct since repeated inputs have zero determinant and a zero input is absent. A triple containing two forced sites is collinear and contributes zero. To check the split, sum the six ordered terms on a zero-sum triple. With squared lengths $A,B,C$ the common determinant multiplies
+\[
+ C(1/A-1/B)+A(1/B-1/C)+B(1/C-1/A)
+ =(1/A-1/B)(C-A)(C-B)/C.
+\]
+Reflection supplies the factor two in \eqref{eq:P}. For all other triples the additive label $(2K+1)p_1+p_2$ is positive and injective on representatives. Orient each triple with two positive inputs and one negative output, and combine identical angles. The output has larger label than either input.
+
+\begin{lemma}[Integral order]\label{lem:int}
+The free width is locally zero or comparable to $d^j$ for a positive integer $j$.
+\end{lemma}
+\begin{proof}
+Put $L=DH(0)=\sum_i g_iX_i$. If $L\ne0$, choose $n$ with $L(n)=1$. The analytic change $v\mapsto v+(H(v)-L(v))n$ sends the fiber onto $L=0$ locally. If $L=0$, all $g_i$ vanish. Use instead
+\[
+ v\longmapsto v+\sum_i\big(2\sin(X_i(v)/2)-X_i(v)\big)w_i .
+\]
+This sends the fiber onto the cone $B=\sum_i h_iX_i^2=0$, since $Y(s)=-2\sin^2(s/2)$. Both maps have identity derivative at zero, so both admit analytic local inverses preserving distances to zero up to constants.
+
+Expand $R-R(0)$ after the inverse change into homogeneous Taylor terms. If all vanish on the resulting cone, convergence gives constancy. Otherwise the first term nonzero somewhere on the cone gives the lower estimate along that ray, scaled to stay inside the ball. Taylor's estimate gives the upper bound uniformly on the cone. This also covers a cone consisting only of its vertex.
+\end{proof}
+
+\section{Why five derivatives suffice}\label{sec:rigidity}
+
+\begin{proposition}[Rigidity]\label{prop:rigid}
+If $R(v)-R(0)=o(|v|^5)$ as $v\to0$ on $H=0$, then $R$ is locally constant there.
+\end{proposition}
+
+We prove the proposition in several steps. Throughout this section assume its flatness hypothesis. Define two vectors on the unpinned sites by
+\[
+ S_p=1,\qquad T_p=p_2/4 .
+\]
+Every jump takes values $0,1$ on $S,T$ respectively. Every triangle takes values $1,0$. In particular $N$ is invariant under translation along $T$, though the fiber need not be.
+
+\subsection{Separating the triangle terms}
+
+If $H(v)=0$ and $|v|=O(t)$, the points $v\pm tS$ also match. Hence
+\[
+ 2(\cos t-1)N(v)=R(v+tS)+R(v-tS)-2R(v)=o(t^5).
+\]
+Taking $v=0$ gives $N(0)=0$. On all such samples we have
+\begin{equation}\label{eq:third}
+ N(v)=o(t^3),\qquad P(v)-P(0)=o(t^3).
+\end{equation}
+
+\begin{lemma}\label{lem:kill}
+If the ambient Taylor terms of $N$ through degree three vanish at zero, then $N\equiv0$. Also, under the flatness hypothesis, $N$ vanishes on the subspace $W=\bigcap_i\ker X_i$.
+\end{lemma}
+\begin{proof}
+For the first claim choose a nonzero cosine coefficient with maximal output label $k$. The mixed derivative in coordinates $i,k$ isolates this coefficient up to sign. Indeed, any surviving triangle containing $k$ must have it as output by maximality, and the other input is determined by $p_k-p_i$. This contradicts the Hessian test. Apply the same reasoning to a maximal sine coefficient using the derivative in $i,k,k$.
+
+On $W$, identify coordinates linked by retained edges. Combine equal characters after this identification. The remaining forms have types $e_i+e_j-e_k$ with distinct indices, $2e_i-e_k$, or $e_i$. Identifying coordinates preserves $\beta(S)=1$, but different triangles may now give the same form. In applying the following test we use the combined coefficients. Instead choose a surviving character of maximal support size. The following products isolate it among those left, writing $\beta_i$ for the coefficient of a candidate form $\beta$.
+\[
+\begin{array}{c|c}
+\text{chosen form}&\text{product on }\beta\\ \hline
+e_i+e_j-e_k &\beta_i\beta_j\beta_k(\beta_k-\beta(S))\\
+2e_i-e_k &\beta_i\beta_k(\beta_k-2\beta(S))\beta(S)\\
+e_i &\beta_i\beta(S)^3
+\end{array}
+\]
+For example, the middle row kills the reversed pair because its $k$ coefficient is two. Each factor is evaluation on a direction in $W$. Apply the four centered differences $F(v+tu)-F(v-tu)$ in those directions successively to $R$ on $W$. The edge part is constant there. On a complex exponential each difference multiplies by $2\ii\sin(t\beta(u))$, so unwanted terms vanish exactly. The surviving multiplier is $ct^4+O(t^6)$ with $c\ne0$. At $v=0$ flatness forces the cosine coefficient to vanish. At $v=tS$ it then forces the sine coefficient to vanish. This contradicts survival and proves the claim.
+\end{proof}
+
+\subsection{Critical and transverse constraints}
+
+Suppose first $L=0$. If all retained $h_i$ have the same sign, the fiber is locally $W$, including the case of no edges. The lemma suffices. Otherwise the cone of Lemma~\ref{lem:int} is indefinite. Choose a step $w_i$ whose weight has sign opposite to $B(T)$, taking a negative one if $B(T)=0$. Then
+\[
+ B(w_i)=h_i,\qquad B(w_i-T)=B(T)-h_i
+\]
+have opposite signs. The same holds in an open ball around $w_i$. Every vector in that ball can be translated along $T$ to a null vector by continuity.
+
+Each null velocity $v$ is realized by a matching curve $tv+O(t^2)$ via the inverse chart. If the first nonzero homogeneous term of $N$ had degree at most three, \eqref{eq:third} would make it zero on all null velocities. Invariance along $T$ makes it zero on the open ball, a contradiction. Lemma~\ref{lem:kill} gives $N\equiv0$. The linear part of $P$ also vanishes on the null velocities. These span the space, since for opposite weights $h_i,h_j$ the two vectors $w_i\pm\sqrt{-h_i/h_j}\,w_j$ are null, and $W$ is null. Thus all sine weights of $P$ vanish. In the new coordinates $P-P(0)$ is now exactly quadratic, so \eqref{eq:third} makes it zero on the cone.
+
+Next let $L(T)\ne0$. Every velocity translates along $T$ into $\ker L$, and every tangent velocity is realized by a matching curve. The same leading-term argument yields $N\equiv0$. Consequently $P-P(0)$ is flat through degree five on the fiber. We handle the regular edge part next.
+
+\subsection{The edge calculation in both regular cases}\label{sec:edges}
+
+Let $L\ne0$. All velocities in $V=\ker L$ are realized. By \eqref{eq:third}, $DP(0)$ is proportional to $L$. Subtracting the same multiple of $H$ and the constant $P(0)$ leaves
+\[
+ Q=\sum_i d_iY(X_i),\qquad \sum_i d_iX_i^2=0\quad\text{on }V .
+\]
+For $g_j\ne0$, two-coordinate tests give $d_i=-(g_i/g_j)^2d_j$ for $i\ne j$. Thus $d_i=0$ whenever $g_i=0$. Three nonzero $g_i$ force all $d_i=0$ by changing pivots. It remains to consider one or two active sine weights. In each case assume a nonzero residual coefficient.
+
+\paragraph{One weight.}
+This case is transverse. Denote the active jump by $y$. After normalization the equation is $\sin y+hY(y)+b=0$, where $b$ is a linear combination of the other $Y(X_i)$. If $b$ has a nonzero coefficient, varying just that jump by $t$ gives, by implicit inversion, $y$ of exact order two and $Q=d_jY(y)$ of order four. This contradicts fifth-order flatness in the transverse case. Otherwise $y=0$ locally.
+
+\paragraph{Two weights.}
+Use jumps $t,y$ and set $a=-g_1/g_2$, $D_0=Y(y)-a^2Y(t)$. Then $Q=d_2D_0$ and the constraint is
+\[
+ \sin y-a\sin t+hD_0+b=0,\quad
+ h=h_2/g_2,\qquad
+ b=\frac{(h_1+a^2h_2)Y(t)+\sum_{j>2}h_jY(X_j)}{g_2}.
+\]
+Putting $s=\sin y+a\sin t$ and using $\sin^2 y=-2Y(y)-Y(y)^2$ gives the exact identity
+\begin{equation}\label{eq:circle}
+ \big(2+Y(y)+a^2Y(t)-hs\big)D_0
+          =a^2(1-a^2)Y(t)^2+bs .
+\end{equation}
+Set the extra jumps to zero and then, one at a time, equal to $t$. Solve for $y=at+O(t^2)$ in each case. Since $s=2at+O(t^2)$ and $a\ne0$, any nonzero quadratic term of $b$ gives a cubic term of $D_0$, violating \eqref{eq:third}. These tests force $b\equiv0$. If $a^2\ne1$, the case is transverse and \eqref{eq:circle} gives a forbidden quartic term. Otherwise the factor on the left tends to two and $D_0=0$ locally. We have proved $P=P(0)$ on every regular fiber near the origin.
+
+\subsection{Balanced regular constraints}
+
+It remains to treat $L\ne0$ and $L(T)=0$. Write the matching set as $u(v)=v+\phi(v)n$ for $v\in V$, where $L(n)=1$ and the analytic function $\phi$ vanishes through degree one. Here $u$ denotes a phase vector. By the edge calculation $N\circ u$ vanishes through degree five. Since $T\in V$ and $D_TN=0$ identically,
+\begin{equation}\label{eq:contact}
+ D_T(N\circ u)=(D_n N\circ u)D_T\phi,\qquad
+ D_T\phi=-\frac{D_TH\circ u}{D_nH\circ u}.
+\end{equation}
+We examine $D_TH=\sum_i(g_i\cos X_i-h_i\sin X_i)$. Its constant term is zero. If the vector of $h_i$ is not proportional to that of $g_i$, the linear term restricted to $V$ is nonzero. Otherwise $h_i=\kappa g_i$, and on the fiber
+\[
+ D_TH=(1+\kappa^2)\sum_i g_i Y(X_i).
+\]
+With at least three nonzero $g_i$ this has nonzero quadratic term on $V$, by the two-coordinate tests of Section~\ref{sec:edges}. With just two, the weights are opposite and there are no other retained edges. The local injectivity of $s\mapsto \sin s+\kappa Y(s)$ forces the two jumps equal. Subtract their common value times $T$ to land in $W$ without changing $N$. Lemma~\ref{lem:kill} finishes this exceptional case.
+
+In the other cases $D_T\phi$ has order one or two. The left side of \eqref{eq:contact} vanishes through degree four. Since nonzero homogeneous polynomials have nonzero product, $D_nN\circ u$ vanishes through degree two. Suppose the first nonzero homogeneous term $G$ of $N$ has degree $j\le3$. Then $G|_V=0$ and $(D_nG)|_V=0$ by taking leading terms. Thus $L^2$ divides $G$.
+
+In the original vertex coordinates every triangle has squared length three. Consequently the Euclidean Laplacian satisfies $\Delta N=-3N$ and the lowest term $G$ is harmonic. In orthonormal coordinates with $L$ proportional to $v_1$, a harmonic polynomial of degree at most three divisible by $v_1^2$ is zero. Indeed the Laplacian of $v_1^2(c+\ell(v))$ is $2c+2\ell(v)+4v_1\partial_1\ell$ for linear $\ell$. This contradiction eliminates degrees through three. Lemma~\ref{lem:kill} eliminates $N$ entirely and completes Proposition~\ref{prop:rigid}.
+
+The trace identity alone would give no uniform bound of this kind. Torus eigenfunctions can have arbitrarily high vanishing order~\cite{Taufer}. Here one needs both the matching geometry and the ordered incidence property of the triangles. By Lemma~\ref{lem:int}, a nonconstant free width of order greater than five would imply precisely the flatness ruled out by Proposition~\ref{prop:rigid}. This proves necessity in Theorem~\ref{th:main}.
+
+\section{Attainment in a single band}\label{sec:sharp}
+
+In both constructions specify positive representatives only, include conjugate reflections, and set all unlisted coefficients to zero. No additional sensors are used.
+
+\subsection{Orders one through four}
+
+Write $C(a,t)=t+\ii\sqrt{a^2-t^2}$ for $|t|<a$. Fix $a>0$, $b>|y|$ and $F\in\R$. Consider
+\[
+ u_f=F+\ii,\quad u_{(1,-3)}=u_{(3,-3)}=1,\quad
+ u_{(1,1)}=C(a,t),\quad u_{(3,1)}=C(b,y-3t),
+\]
+with center $t=0$. The two edge multipliers are $-8/5,-8/15$. Hence the real forced observation is constant. For an arbitrary nearby match the two products of upper coefficients with conjugate lower coefficients have moduli $a,b$ and positive imaginary parts. The same scalar equation forces their real parts to be $t,y-3t$ for some $t=O(d)$. There are no unpinned triangles since three odd horizontal coordinates cannot sum to zero. Formula~\eqref{eq:P} gives the entire transfer on this fiber.
+\[
+ R(t)=-\frac{84}{5}\big(Ft+\sqrt{a^2-t^2}\big)
+       +\frac45\big(F(y-3t)+\sqrt{b^2-(y-3t)^2}\big).
+\]
+Expanding at zero gives the following first nonzero terms. The displayed family has distance $O(|t|)$, so each leading term gives the full width order.
+
+\begin{center}
+\begin{tabular}{ccccc@{\qquad}l}
+\toprule
+Order & $a$ & $b$ & $y$ & $F$ & Leading term of $R(t)-R(0)$\\
+\midrule
+1 & $1$ & $1$ & $0$ & $1$ & $-96t/5$\\
+2 & $1$ & $1$ & $0$ & $0$ & $24t^2/5$\\
+3 & $112/75$ & $5/4$ & $3/4$ & $3/32$ & $405t^3/32$\\
+4 & $7/3$ & $1$ & $0$ & $0$ & $-1944t^4/245$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Order five from eight conjugate pairs}
+
+Here $u_f=0$. Use the following center and multiply the entries by $\e^{\ii v_p}$ with the indicated phase increments. In this calculation $x,y,z,w$ denote jumps, and $\ell$ is a phase.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Site & $(1,-4)$ & $(1,0)$ & $(1,4)$ & $(4,0)$\\
+Coefficient & $1$ & $17\ii/64$ & $1$ & $425\ii/144$\\
+Increment & $a-y$ & $a$ & $a+x$ & $c$\\
+\midrule
+Site & $(3,-4)$ & $(3,0)$ & $(3,4)$ & $(2,0)$\\
+Coefficient & $1$ & $-75\ii/64$ & $1$ & $-425\ii/8736$\\
+Increment & $b-w$ & $b$ & $b+z$ & $\ell$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are eight independent coordinates before matching. Put $A=a+b-c$ and $B=a-b+\ell$. Collecting \eqref{eq:pde} and \eqref{eq:transfer} by phase gives
+\begin{align*}
+ H &= \sin x+\sin y-\sin z-\sin w ,\\
+ R &=-\sin(A-y+z)+\sin(B-y+w)+\sin(A+x-w)-\sin(B+x-z).
+\end{align*}
+For example, the first sine comes from $(1,-4)+(3,4)=(4,0)$ and its reflection. The paired lengths are $17,25,16$ and the determinant is $-16$. The other nonzero terms come from the reversed heights and the two differences between sites at the same nonzero height. The supplementary coefficient check enumerates all ordered pairs.
+
+The mechanism is transparent on setting
+\[
+ D_1=x+y-z-w,\qquad
+ U=A+(x-y+z-w)/2,\qquad V=B+(x-y+w-z)/2 .
+\]
+Pairing the two $A$ terms and the two $B$ terms gives the exact factorization
+\begin{equation}\label{eq:factor}
+                 R=2\sin(D_1/2)(\cos U-\cos V).
+\end{equation}
+On the entire local fiber, with $\rho$ the length of the seven remaining coordinates,
+\[
+ w=\arcsin(\sin x+\sin y-\sin z)
+   =x+y-z+\tfrac12(x+y)(x-z)(y-z)+O(\rho^5).
+\]
+Thus the sine factor starts at degree three and the cosine difference at degree two. Multiplication gives
+\begin{align*}
+ R={}&-\tfrac14(x+y)(x-z)(y-z)\\
+     &\quad{}\cdot(2a-c+\ell+x-y)(-2b+c+\ell+x+y-2z)+O(\rho^7).
+\end{align*}
+At $(x,y,z,a,b,c,\ell)=t(2,0,1,0,0,1,0)$ the coefficient of $t^5$ is $1/2$. This supplies the lower bound while \eqref{eq:factor} gives a uniform upper bound, including directions on which the quintic vanishes. All five centers lie in the square $K=4$. Enlarging $K$ leaves the fiber unchanged because every added magnitude is zero. The evolution equation is the same at every band size.
+
+\section{Realizing every rational order}\label{sec:paid}
+
+Fix integers $p\ge q\ge1$. We construct a finite band and a finite list $J$ such that near a center labeled by $z=w=1$, the equations after magnitude, forced-coefficient and triple matching are
+\begin{equation}\label{eq:program}
+ \del\re B_f=(\im z)^p-(\im w)^q,\qquad
+ \del R=\im w,\qquad |z|=|w|=1 .
+\end{equation}
+Here $\del$ denotes difference from the center. The remaining free observation then sets the first expression to zero. It is essential that \eqref{eq:program} exhaust the local possibilities for both scalars. A parametrized subset alone would only prove a lower bound.
+
+\subsection{Choosing the coefficients}
+
+Expand the two right sides using $\im z=(z-z^{-1})/(2\ii)$ on the circle, and likewise for $w$. Pair conjugate powers and subtract the values at $(1,1)$. Both expressions are sums of real parts of complex coefficients times $\tau-1$, where $\tau$ is $z^k$ or $w^k$, $1\le k\le N=p$.
+
+For each such power use two fresh odd columns $i\ge5$. In column $i$, set the bottom coefficient at height zero to one and the height-four coefficient to $A_i\tau$. Set $u_f=1$. The contributions of this edge to the two scalar differences are the real parts of
+\[
+ \mu_i A_i(\tau-1)\binom{1}{\gamma_i},
+ \qquad
+ \mu_i=-4i\left(\frac1{i^2+16}-\frac1{i^2}\right),\qquad
+ \gamma_i=\frac{i^2(i^2-16)}8 .
+\]
+Indeed \eqref{eq:P} applies with lengths $i^2+16,i^2$. Both multipliers $\mu_i$ are nonzero and the values $\gamma_i$ are distinct. A two-by-two linear system over $\C$ therefore prescribes the two desired coefficients independently. Omit columns with $A_i=0$.
+
+\subsection{Enforcing the powers by real readings}
+
+Choose heights $H_z=16$ and $H_w=16(N+1)$. Put $h_i=kH_z$ for $\tau=z^k$ and $h_i=kH_w$ for $\tau=w^k$. Take $K$ large enough to contain all columns and heights up to $NH_w$. On the positive vertical axis include every height through $K$, with value $z^k$ at $kH_z$ and $w^k$ at $kH_w$ for $1\le k\le N$, and one elsewhere. The two specified lists are disjoint since $NH_z<H_w$. We may take $K$ larger than the minimal support. In each retained odd column add the site at height $h_i$ with value $\tau$. Complete the field by reflection and zeros.
+
+Take $J$ to contain the pairs of supported sites with supported sum whose complex triple product is constant throughout this two-circle family. This is a fixed finite list. Equivalently, give each supported site its pair of integer powers of $z,w$, negated on reflection. Include a pair precisely when the labels add to that of its supported sum. Only the real parts are measured. Since the modulus of each product is fixed, a sufficiently close match fixes the complex product itself, by the same circle argument used for $u_f$.
+
+For an arbitrary close match write $v_j=u_{(0,j)}$, $z=v_{H_z}$ and $w=v_{H_w}$. The invariant vertical triples for repeated addition of $H_z$ and $H_w$ imply $v_{kH_z}=z^k$ and $v_{kH_w}=w^k$ successively. Also $v_4=1$ gives $v_8=1$ by $4+4=8$. Starting at four and adding eight repeatedly pins every $v_{4+8r}$ within the band to one. In particular $v_{h_i-4}=1$. Indeed every variable height is divisible by sixteen, so the progression starting at four avoids them all.
+
+Now write $l_i,m_i,r_i$ for the three column coefficients in order of increasing height. The invariant triples for the two ways of reaching the top give
+\[
+ l_i v_{h_i}\bar r_i=1,\qquad m_i v_{h_i-4}\bar r_i=A_i.
+\]
+Thus $r_i=l_i\tau$ and $m_i\bar l_i=A_i\tau$. These identities hold even if the absolute column phases vary. There are no three-column interactions because all nonzero horizontal coordinates are odd. Purely vertical interactions have determinant zero. A remaining triangle must involve two sites in the same column and a vertical difference. Those involving the top have fixed products by the two identities. Only the bottom-to-middle edge can change the transfer, and it is also the only edge with gap four. This proves \eqref{eq:program} for every nearby match.
+
+\subsection{The cost of the resulting branch}
+
+Put $s=\im z$, $t=\im w$. Matching gives $s^p=t^q$ and therefore $|\del R|=|t|=|s|^{p/q}=O(d^{p/q})$. Conversely choose $s\ge0$, $t=s^{p/q}$ and the unit numbers with these imaginary parts and positive real parts. The constructed family matches, and its distance to the center is $O(s)$ because all powers are fixed and $t\le s$. This proves the matching lower bound. Proposition~\ref{prop:width} completes Theorem~\ref{th:main}.
+
+For example, $p=3,q=2$ gives the branch $s^3=t^2$ and exponent $3/2$. The full rational spectrum is a union over designs. No claim is made that one fixed band or one list realizes every rational, or that this construction minimizes the number of readings.
+
+\section{Formal verification and scope}\label{sec:lean}
+
+The accompanying Lean~4 development formalizes the principal claims in Theorem~\ref{th:main}. The statement file \cod{Challenge.lean} defines the Fourier equation, admissible trajectories, exact readings, path code and two-scale rate using only Mathlib imports. The matching file \cod{Solution.lean} proves the following statements in the namespace \cod{Kolmogorov}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.25\linewidth}p{0.69\linewidth}@{}}
+\toprule
+Declaration & Mathematical content\\
+\midrule
+\cod{localLaw} & For each center and list, either one message and no rate, or a unique real rate that is rational and at least one.\\
+\cod{freeBound} & The five-order restriction for the free report at any band size.\\
+\cod{fixedBand} & Exact free spectrum in every fixed band $K\ge4$.\\
+\cod{augmented} & Exact rational spectrum across finite lists, centers and bands.\\
+\cod{zeroCase} & The one-message alternative for the zero field.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof of \cod{Exact.support\_to\_coverage} takes the initial support hypothesis without a regularity or rank condition on the constraint. It applies for every natural Sobolev index. The coding results additionally require $m\ge12$ and positive viscosity. The formalized trajectory predicate requires only a uniform Sobolev bound and coefficientwise derivatives on the closed interval. No truncation is imposed after the initial time.
+
+The formal proof uses the Tarski--Seidenberg theorem adapted from the Noperts Lean development~\cite{TS}. The proof of the balanced case uses comparisons of repaired samples and a mean value estimate. Equation~\eqref{eq:contact} gives a differential proof of the same step. Likewise the formal fifth-order example and the factorization \eqref{eq:factor} provide distinct checks of sharpness. The five statements specify the conclusions being compared. They do not purport to certify every intermediate calculation of the exposition or any claim of priority.
+
+The development uses Lean~4.37.1. The proof-side axiom check permits propositional extensionality, classical choice and quotient soundness. Statement placeholders occur only in the separate challenge. The supplied checks also reconstruct the example coefficients from the ordered convolution.
+
+\paragraph{Limitations and further questions.}
+The classification fixes the forcing, the observable pair and the tolerance exponent. Its constants and the size of the local rectangle may deteriorate with the center or the band. It gives no uniform rate as $K\to\infty$ and no estimate of the time needed to compute an index. Open questions include the minimal list for a given fractional order and the effect of sensor noise.
+
+\paragraph{Research and verification.}
+Amos Poznanski directed the research. OpenAI Codex contributed to the mathematical arguments, Lean proofs, computational checks and writing. The checks described here were performed within the same research project.
+
+\newpage
+\begin{thebibliography}{99}
+\small
+\bibitem{TS} Tom 7 and contributors. Noperts, Lean formalization.
+\href{https://github.com/tom7/noperts/blob/7d770ffc1dd2fe1b2da067a1da727fbad4dda228/proof/MinimalityExtra/TarskiSeidenberg.lean}{TarskiSeidenberg.lean, revision 7d770ffc} (2026).
+
+\bibitem{Bis} T. Bendory, N. Boumal, C. Ma, Z. Zhao and A. Singer.
+Bispectrum inversion with application to multireference alignment.
+\emph{IEEE Transactions on Signal Processing} \textbf{66} (2018), 1037--1050.
+\href{https://doi.org/10.1109/TSP.2017.2775591}{doi:10.1109/TSP.2017.2775591}.
+
+\bibitem{BB} S. J. Benavides and M. D. Bustamante.
+Triad phase dynamics determine cascade direction in two-dimensional turbulence.
+\href{https://arxiv.org/abs/2605.03049}{arXiv:2605.03049} (2026).
+
+\bibitem{BCR} J. Bochnak, M. Coste and M.-F. Roy.
+\emph{Real Algebraic Geometry}. Springer, 1998.
+
+\bibitem{CF} P. Constantin and C. Foias.
+\emph{Navier--Stokes Equations}. University of Chicago Press, 1988.
+
+\bibitem{FS} M. Farazmand and T. P. Sapsis.
+A variational approach to probing extreme events in turbulent dynamical systems.
+\href{https://arxiv.org/abs/1704.04116}{arXiv:1704.04116} (2017).
+
+\bibitem{Kawan} C. Kawan.
+Exponential state estimation, entropy and Lyapunov exponents.
+\href{https://arxiv.org/abs/1605.03210}{arXiv:1605.03210} (2016).
+
+\bibitem{PC} N. Peard, K. Ayyer and H. N. Chapman.
+Ab initio spatial phase retrieval via intensity triple correlations.
+\emph{Optics Express} \textbf{31} (2023), 25082--25092.
+\href{https://doi.org/10.1364/OE.495920}{doi:10.1364/OE.495920}.
+
+\bibitem{Pham} T.-S. Pham.
+Local minimizers of semi-algebraic functions from the viewpoint of tangencies.
+\href{https://arxiv.org/abs/1901.01698}{arXiv:1901.01698} (2019).
+
+\bibitem{Fixed} A. Poznanski.
+Sharp short-time prediction costs for energy and enstrophy at fixed Fourier magnitudes.
+\href{https://github.com/atp89/fixed-power-forecast}{Project manuscript and Lean sources}.
+
+\bibitem{Noisy} A. Poznanski.
+Sharp information costs of short-time forecasts from noisy observations.
+\href{https://github.com/atp89/noisy-forecast}{Project manuscript and Lean sources}.
+
+\bibitem{Taufer} M. T\"aufer.
+Laplace-eigenfunctions on the torus with high vanishing order.
+\href{https://arxiv.org/abs/1710.09328}{arXiv:1710.09328} (2017).
+
+\bibitem{VM} A. Vela-Mart\'in.
+Complexity of extreme-event prediction in turbulent flows.
+\emph{Physical Review Fluids} \textbf{9} (2024), 104603.
+\href{https://doi.org/10.1103/PhysRevFluids.9.104603}{doi:10.1103/PhysRevFluids.9.104603}.
+\bibitem{VA} A. Vela-Mart\'in and M. Avila.
+Large-scale patterns set the predictability limit of extreme events in Kolmogorov flow.
+\emph{Journal of Fluid Mechanics} \textbf{986} (2024), A2.
+\href{https://doi.org/10.1017/jfm.2024.263}{doi:10.1017/jfm.2024.263}.
+\end{thebibliography}
+\end{document}
